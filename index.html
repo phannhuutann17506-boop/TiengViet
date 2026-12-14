@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vua Chính Tả Nhí — Lớp 1 & 2 (GDPT 2018)</title>
+  <!-- Google Fonts: Be Vietnam Pro cực kỳ rõ dấu tiếng Việt (hỏi/ngã) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            skysoft: '#EBF7FF',
+            sunwarm: '#FFF8E1',
+            leafsoft: '#ECFDF5',
+            coralsoft: '#FFF1F2',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(160deg, #EBF7FF 0%, #F8FAFC 50%, #FFF9E6 100%);
+      min-height: 100vh;
+      color: #1E293B;
+      -webkit-font-smoothing: antialiased;
+    }
+    .option-btn {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+    }
+    .option-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px -6px rgba(14, 165, 233, 0.25);
+    }
+    .option-btn:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.95) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.45); }
+      70% { box-shadow: 0 0 0 14px rgba(14, 165, 233, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0); }
+    }
+    .speaker-pulse {
+      animation: pulseRing 1.8s infinite;
+    }
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+    /* Thanh cuộn gọn đẹp */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+  </style>
+</head>
+<body class="selection:bg-sky-200 selection:text-sky-900">
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Thanh điều hướng trên cùng -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-sky-100 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <button onclick="goHome()" class="flex items-center gap-3 text-left group focus:outline-none">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center text-white text-2xl shadow-md group-hover:scale-105 transition-transform">
+          👑
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold text-slate-800 leading-tight">
+            Vua Chính Tả Nhí
+          </h1>
+          <p class="text-xs sm:text-sm font-medium text-sky-600">Lớp 1 & 2 • GDPT 2018 (Khá - Khó)</p>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-sound-toggle" onclick="toggleSound()" title="Bật/tắt âm thanh"
+          class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm flex items-center gap-1.5 transition">
+          <span id="sound-icon">🔊</span>
+          <span class="hidden sm:inline" id="sound-label">Âm thanh</span>
+        </button>
+        <button onclick="openDictionary()"
+          class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-sm flex items-center gap-1.5 transition border border-amber-200">
+          <span>📖</span>
+          <span class="hidden sm:inline">Kho từ điển</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Nội dung chính -->
+  <main class="max-w-5xl mx-auto px-4 py-6 pb-16">
+    <!-- ==================== 1. MÀN HÌNH CHÍNH ==================== -->
+    <section id="screen-home" class="space-y-6 animate-pop">
+      <!-- Banner chào mừng & Thống kê -->
+      <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-sky-100">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-100 text-sky-700 text-xs font-bold mb-2">
+              ✨ Chương trình GDPT 2018 mới nhất
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800">
+              Cùng bé chinh phục chính tả Tiếng Việt!
+            </h2>
+            <p class="text-slate-600 text-sm sm:text-base mt-1">
+              Luyện phản xạ phân biệt c/k, g/gh, ng/ngh, s/x, ch/tr, l/n, r/d/gi, dấu hỏi/ngã và vần khó.
+            </p>
+          </div>
+        </div>
+
+        <!-- 3 thẻ thống kê -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div class="rounded-2xl bg-sky-50 border border-sky-100 p-4 flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-sky-500 text-white flex items-center justify-center text-2xl shadow-sm">📚</div>
+            <div>
+              <div class="text-2xl font-extrabold text-sky-800" id="stat-total">165</div>
+              <div class="text-xs font-semibold text-sky-700">Tổng số từ trong kho</div>
+            </div>
+          </div>
+          <div class="rounded-2xl bg-emerald-50 border border-emerald-100 p-4 flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center text-2xl shadow-sm">🏆</div>
+            <div>
+              <div class="text-2xl font-extrabold text-emerald-800" id="stat-mastered">0</div>
+              <div class="text-xs font-semibold text-emerald-700">Từ bé đã chinh phục</div>
+            </div>
+          </div>
+          <div class="rounded-2xl bg-rose-50 border border-rose-100 p-4 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-2xl bg-rose-500 text-white flex items-center justify-center text-2xl shadow-sm">📝</div>
+              <div>
+                <div class="text-2xl font-extrabold text-rose-800" id="stat-mistakes">0</div>
+                <div class="text-xs font-semibold text-rose-700">Sổ tay từ hay sai</div>
+              </div>
+            </div>
+            <button id="btn-review-mistakes" onclick="startMistakeReview()"
+              class="hidden px-3 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold shadow-sm transition">
+              Ôn ngay
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Khung thiết lập bài luyện -->
+      <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-slate-100 space-y-6">
+        <!-- Bước 1: Chọn chuyên đề -->
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-800 mb-3 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-full bg-sky-500 text-white text-sm flex items-center justify-center">1</span>
+            Chọn chuyên đề chính tả
+          </h3>
+          <div id="category-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            <!-- Render bằng JS -->
+          </div>
+        </div>
+
+        <!-- Bước 2 & 3: Mức độ và Chế độ chơi -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-800 mb-3 flex items-center gap-2">
+              <span class="w-7 h-7 rounded-full bg-amber-500 text-white text-sm flex items-center justify-center">2</span>
+              Chọn mức độ thử thách
+            </h3>
+            <div class="space-y-2" id="level-selector">
+              <button type="button" data-level="all" onclick="selectLevel('all')"
+                class="level-btn w-full text-left px-4 py-3 rounded-2xl border-2 font-semibold transition flex items-center justify-between">
+                <span>🌟 Tất cả (Khá - Khó)</span>
+                <span class="text-xs px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600">Khuyên dùng</span>
+              </button>
+              <button type="button" data-level="kha" onclick="selectLevel('kha')"
+                class="level-btn w-full text-left px-4 py-3 rounded-2xl border-2 font-semibold transition flex items-center justify-between">
+                <span>🌱 Mức Khá (Lớp 1 nâng cao - Lớp 2)</span>
+              </button>
+              <button type="button" data-level="kho" onclick="selectLevel('kho')"
+                class="level-btn w-full text-left px-4 py-3 rounded-2xl border-2 font-semibold transition flex items-center justify-between">
+                <span>🔥 Mức Khó (Thử thách Lớp 2 giỏi)</span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-800 mb-3 flex items-center gap-2">
+              <span class="w-7 h-7 rounded-full bg-emerald-500 text-white text-sm flex items-center justify-center">3</span>
+              Chọn chế độ chơi
+            </h3>
+            <div class="space-y-2" id="mode-selector">
+              <button type="button" data-mode="fill" onclick="selectMode('fill')"
+                class="mode-btn w-full text-left px-4 py-3 rounded-2xl border-2 font-semibold transition">
+                <div class="font-bold">✍️ Điền từ vào câu</div>
+                <div class="text-xs text-slate-500 font-normal mt-0.5">Đọc câu ngữ cảnh có chỗ trống và chọn từ đúng</div>
+              </button>
+              <button type="button" data-mode="pick" onclick="selectMode('pick')"
+                class="mode-btn w-full text-left px-4 py-3 rounded-2xl border-2 font-semibold transition">
+                <div class="font-bold">👀 Chọn từ viết đúng</div>
+                <div class="text-xs text-slate-500 font-normal mt-0.5">Nhìn nhanh 4 biến thể rất giống nhau để chọn từ chuẩn</div>
+              </button>
+              <button type="button" data-mode="listen" onclick="selectMode('listen')"
+                class="mode-btn w-full text-left px-4 py-3 rounded-2xl border-2 font-semibold transition">
+                <div class="font-bold">🎧 Nghe đọc chọn từ</div>
+                <div class="text-xs text-slate-500 font-normal mt-0.5">Bấm loa nghe đọc tiếng Việt rồi chọn chữ viết đúng</div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bước 4: Số câu mỗi lượt -->
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-800 mb-3 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-full bg-violet-500 text-white text-sm flex items-center justify-center">4</span>
+            Số câu hỏi mỗi lượt
+          </h3>
+          <div class="flex flex-wrap gap-2.5" id="count-selector">
+            <button type="button" data-count="10" onclick="selectCount(10)" class="count-btn px-5 py-2.5 rounded-2xl border-2 font-bold transition">10 câu</button>
+            <button type="button" data-count="20" onclick="selectCount(20)" class="count-btn px-5 py-2.5 rounded-2xl border-2 font-bold transition">20 câu</button>
+            <button type="button" data-count="30" onclick="selectCount(30)" class="count-btn px-5 py-2.5 rounded-2xl border-2 font-bold transition">30 câu</button>
+            <button type="button" data-count="all" onclick="selectCount('all')" class="count-btn px-5 py-2.5 rounded-2xl border-2 font-bold transition">Toàn bộ chuyên đề</button>
+          </div>
+        </div>
+
+        <!-- Thông báo nhẹ nếu lọc ra 0 câu -->
+        <div id="home-notice" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-sm font-semibold"></div>
+
+        <!-- Nút hành động chính -->
+        <div class="pt-2 flex flex-col sm:flex-row gap-3">
+          <button onclick="startQuiz()"
+            class="flex-1 py-4 px-6 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-extrabold text-lg shadow-lg shadow-sky-200 transition transform hover:-translate-y-0.5 active:scale-98 flex items-center justify-center gap-2">
+            <span>🚀</span>
+            <span>Bắt đầu làm bài ngay</span>
+          </button>
+          <button onclick="openDictionary()"
+            class="py-4 px-6 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-base border border-amber-200 transition flex items-center justify-center gap-2">
+            <span>📖</span>
+            <span>Tra cứu 165 từ</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. MÀN HÌNH LÀM BÀI TRẮC NGHIỆM ==================== -->
+    <section id="screen-quiz" class="hidden space-y-5 animate-pop">
+      <!-- Thanh trạng thái -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-sky-100">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div class="flex items-center gap-2">
+            <button onclick="goHome()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition">
+              ← Thoát
+            </button>
+            <span id="quiz-mode-badge" class="px-3 py-1.5 rounded-xl bg-sky-100 text-sky-700 text-xs font-bold">
+              Điền từ vào câu
+            </span>
+          </div>
+
+          <div class="flex items-center gap-3 text-sm font-extrabold">
+            <div class="px-3 py-1.5 rounded-xl bg-amber-50 text-amber-700 border border-amber-200">
+              ⭐ Điểm: <span id="quiz-score">0</span>
+            </div>
+            <div class="px-3 py-1.5 rounded-xl bg-orange-50 text-orange-600 border border-orange-200">
+              🔥 Chuỗi: <span id="quiz-streak">0</span>
+            </div>
+            <div class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700">
+              Câu <span id="quiz-current">1</span>/<span id="quiz-total">10</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Thanh tiến trình -->
+        <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+          <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 rounded-full transition-all duration-300" style="width: 10%"></div>
+        </div>
+      </div>
+
+      <!-- Thẻ câu hỏi -->
+      <div class="bg-white rounded-3xl p-5 sm:p-8 shadow-sm border border-slate-100 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="q-category-tag" class="px-3 py-1 rounded-full bg-violet-50 text-violet-700 text-xs font-bold border border-violet-100">
+            Chuyên đề
+          </span>
+          <div class="flex items-center gap-2">
+            <span id="q-level-tag" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">Mức Khá</span>
+            <span id="q-grade-tag" class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 text-xs font-bold">Lớp 2</span>
+          </div>
+        </div>
+
+        <!-- Khu vực hiển thị câu hỏi tùy chế độ -->
+        <div id="q-prompt-area" class="text-center py-2 space-y-4">
+          <!-- Render động bằng JS -->
+        </div>
+
+        <!-- 4 nút đáp án lớn, cực rõ dấu hỏi/ngã -->
+        <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <!-- Render động bằng JS -->
+        </div>
+
+        <p class="text-center text-xs text-slate-400 hidden sm:block">
+          💡 Mẹo bàn phím: Nhấn phím <kbd class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold">1</kbd> <kbd class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold">2</kbd> <kbd class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold">3</kbd> <kbd class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold">4</kbd> để chọn, nhấn <kbd class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold">Enter</kbd> hoặc <kbd class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold">Space</kbd> để sang câu tiếp.
+        </p>
+
+        <!-- Hộp Giải thích & Mẹo nhớ (hiện sau khi chọn) -->
+        <div id="feedback-box" class="hidden rounded-2xl p-4 sm:p-5 border-2 animate-pop space-y-3">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span id="fb-icon" class="text-2xl">🎉</span>
+              <div>
+                <div id="fb-title" class="font-extrabold text-base sm:text-lg">Chính xác tuyệt đối!</div>
+                <div id="fb-sub" class="text-xs font-semibold opacity-80"></div>
+              </div>
+            </div>
+            <button onclick="speakCurrentWord()" class="px-3 py-1.5 rounded-xl bg-white/80 hover:bg-white text-slate-700 text-xs font-bold border border-slate-200 shadow-sm transition">
+              🔊 Nghe lại
+            </button>
+          </div>
+
+          <div class="bg-white/85 rounded-xl p-3.5 text-sm sm:text-base text-slate-700 leading-relaxed border border-white">
+            <div class="mb-1.5"><span class="font-bold text-slate-800">📖 Câu hoàn chỉnh:</span> <span id="fb-sentence"></span></div>
+            <div><span class="font-bold text-amber-700">💡 Mẹo nhớ:</span> <span id="fb-tip"></span></div>
+          </div>
+
+          <div class="flex justify-end">
+            <button id="btn-next-question" onclick="nextQuestion()"
+              class="w-full sm:w-auto px-7 py-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-base shadow-md transition">
+              Câu tiếp theo →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. MÀN HÌNH TỔNG KẾT & GIẤY KHEN ==================== -->
+    <section id="screen-summary" class="hidden space-y-6 animate-pop">
+      <div class="bg-gradient-to-b from-amber-50 via-white to-sky-50 rounded-3xl p-6 sm:p-8 shadow-md border-2 border-amber-200 text-center space-y-4 relative overflow-hidden">
+        <div class="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold uppercase tracking-wider">
+          🏅 Giấy khen hoàn thành bài luyện
+        </div>
+
+        <div id="summary-stars" class="text-4xl sm:text-5xl tracking-widest py-1">⭐⭐⭐</div>
+        <h2 id="summary-title" class="text-2xl sm:text-3xl font-extrabold text-slate-800">Trạng Nguyên Chính Tả</h2>
+        <p id="summary-subtitle" class="text-slate-600 text-sm sm:text-base max-w-xl mx-auto">
+          Tuyệt vời! Bé đã hoàn thành xuất sắc bài thi chính tả hôm nay.
+        </p>
+
+        <div class="grid grid-cols-3 gap-3 max-w-lg mx-auto pt-2">
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-sm">
+            <div class="text-2xl font-extrabold text-emerald-600" id="sum-correct">0/0</div>
+            <div class="text-xs font-semibold text-slate-500">Câu đúng</div>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-sm">
+            <div class="text-2xl font-extrabold text-sky-600" id="sum-percent">0%</div>
+            <div class="text-xs font-semibold text-slate-500">Tỷ lệ chính xác</div>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-sm">
+            <div class="text-2xl font-extrabold text-orange-500" id="sum-streak">0</div>
+            <div class="text-xs font-semibold text-slate-500">Chuỗi dài nhất</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-3 pt-4">
+          <button id="btn-retry-wrong" onclick="retrySessionWrong()"
+            class="hidden px-6 py-3.5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-extrabold shadow-md transition">
+            🔁 Luyện lại ngay các từ sai
+          </button>
+          <button onclick="goHome()"
+            class="px-6 py-3.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold shadow-md transition">
+            🏠 Làm bài mới
+          </button>
+        </div>
+      </div>
+
+      <!-- Thống kê theo từng chuyên đề -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-100">
+        <h3 class="text-lg font-extrabold text-slate-800 mb-4">📊 Thống kê theo chuyên đề (dành cho phụ huynh)</h3>
+        <div id="summary-cat-stats" class="space-y-3">
+          <!-- Render bằng JS -->
+        </div>
+      </div>
+
+      <!-- Danh sách từ làm sai trong lượt này -->
+      <div id="summary-wrong-section" class="hidden bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-rose-100">
+        <h3 class="text-lg font-extrabold text-rose-700 mb-4">📝 Các từ bé cần ôn kỹ hơn</h3>
+        <div id="summary-wrong-list" class="space-y-3">
+          <!-- Render bằng JS -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 4. MODAL KHO TỪ ĐIỂN 165 TỪ ==================== -->
+  <div id="dict-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-3xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-pop">
+      <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between gap-3 bg-amber-50/70">
+        <div>
+          <h3 class="text-lg sm:text-xl font-extrabold text-slate-800">📖 Kho Từ Điển Chính Tả (165 từ)</h3>
+          <p class="text-xs text-slate-600">Tra cứu nhanh, xem câu ví dụ, mẹo nhớ và bấm loa để nghe phát âm chuẩn.</p>
+        </div>
+        <button onclick="closeDictionary()" class="w-10 h-10 rounded-xl bg-white hover:bg-slate-100 text-slate-600 font-bold text-lg border border-slate-200 transition">
+          ✕
+        </button>
+      </div>
+
+      <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row gap-2.5 bg-white">
+        <input id="dict-search" type="text" oninput="renderDictionary()" placeholder="🔍 Tìm kiếm từ chính tả..."
+          class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 focus:border-sky-400 focus:outline-none text-sm font-medium" />
+        <select id="dict-cat-filter" onchange="renderDictionary()"
+          class="px-4 py-2.5 rounded-xl border border-slate-200 focus:border-sky-400 focus:outline-none text-sm font-semibold bg-white">
+          <option value="all">Tất cả 6 chuyên đề (165 từ)</option>
+        </select>
+      </div>
+
+      <div id="dict-list" class="p-4 overflow-y-auto space-y-2.5 flex-1 bg-slate-50/60">
+        <!-- Render bằng JS -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DANH MỤC 6 CHUYÊN ĐỀ CHÍNH TẢ
+    // =========================================================================
+    const CATEGORIES = [
+      { id: 'ck_ggh_ngngh', name: 'Quy tắc vàng c/k, g/gh, ng/ngh', short: 'c/k, g/gh, ng/ngh', icon: '🔑', color: 'sky' },
+      { id: 'sx_chtr', name: 'Âm đầu s/x, ch/tr', short: 's/x, ch/tr', icon: '🌟', color: 'amber' },
+      { id: 'ln_rdgi', name: 'Âm đầu l/n, r/d/gi', short: 'l/n, r/d/gi', icon: '🌿', color: 'emerald' },
+      { id: 'hoi_nga', name: 'Thanh Hỏi (?) & Thanh Ngã (~)', short: 'Dấu Hỏi / Ngã', icon: '🎵', color: 'violet' },
+      { id: 'van_amcuoi', name: 'Vần khó & Âm cuối', short: 'Vần & Âm cuối', icon: '🧩', color: 'rose' },
+      { id: 'van_phuctap', name: 'Vần phức tạp & Âm đệm khó', short: 'Vần phức tạp', icon: '🚀', color: 'orange' }
+    ];
+
+    // =========================================================================
+    // 2. KHO DỮ LIỆU ĐẦY ĐỦ 165 TỪ CHÍNH TẢ KHÁ - KHÓ (GDPT 2018)
+    // =========================================================================
+    const WORD_BANK = [
+      // --- CHUYÊN ĐỀ 1: c/k, g/gh, ng/ngh (25 từ) ---
+      { w: 'khúc khuỷu', d: ['khúc khỉu', 'khúc khuỷ', 'cúc khuỷu'], s: 'Con đường lên bản nhỏ quanh co, ___.', c: 'ck_ggh_ngngh', lv: 'kho', gr: '2', t: 'Vần "uỷu" đi với "kh", nhớ câu: con đường khúc khuỷu.' },
+      { w: 'cồng kềnh', d: ['kồng kềnh', 'cồng cềnh', 'cồng kền'], s: 'Chiếc va li quá ___ khiến em khó mang đi.', c: 'ck_ggh_ngngh', lv: 'kha', gr: '2', t: 'Trước "ê" phải viết "k" (kềnh), trước "ô" viết "c" (cồng).' },
+      { w: 'kiên cường', d: ['ciên cường', 'kiên kường', 'kiêng cường'], s: 'Các chú bộ đội chiến đấu rất ___.', c: 'ck_ggh_ngngh', lv: 'kha', gr: '2', t: 'Trước "iê" luôn viết "k" (kiên), trước "ươ" viết "c" (cường).' },
+      { w: 'kênh rạch', d: ['cênh rạch', 'kênh dạch', 'kên rạch'], s: 'Miền Tây quê em có rất nhiều ___ chằng chịt.', c: 'ck_ggh_ngngh', lv: 'kha', gr: '2', t: 'Trước "ê" bắt buộc viết "k" (kênh).' },
+      { w: 'kén tằm', d: ['cén tằm', 'kéng tằm', 'kén tầm'], s: 'Những chiếc ___ vàng ươm dùng để dệt lụa.', c: 'ck_ggh_ngngh', lv: 'kha', gr: '1', t: 'Trước "e" luôn viết "k" (kén).' },
+      { w: 'kẻng báo giờ', d: ['cẻng báo giờ', 'kẽng báo giờ', 'kẻn báo giờ'], s: 'Tiếng ___ vang lên báo hiệu giờ vào lớp.', c: 'ck_ggh_ngngh', lv: 'kho', gr: '2', t: 'Trước "e" viết "k", vần "eng", thanh hỏi (kẻng).' },
+      { w: 'kính cẩn', d: ['cíng cẩn', 'kính cẫn', 'kín cẩn'], s: 'Em ___ khoanh tay chào ông bà.', c: 'ck_ggh_ngngh', lv: 'kha', gr: '2', t: 'Trước "i" viết "k" (kính), cẩn thận mang dấu hỏi (cẩn).' },
+      { w: 'khắc khoải', d: ['khắt khoải', 'khắc khoãi', 'cắc khoải'], s: 'Chim quốc kêu ___ trong đêm hè tĩnh lặng.', c: 'ck_ggh_ngngh', lv: 'kho', gr: '2', t: 'Vần "ăc" (khắc) và vần "oai" thanh hỏi (khoải).' },
+      { w: 'gập ghềnh', d: ['gập gềnh', 'ghập ghềnh', 'gập ghền'], s: 'Con đường sỏi đá ___ rất khó đi.', c: 'ck_ggh_ngngh', lv: 'kha', gr: '2', t: 'Trước "ê" phải viết "gh" (ghềnh), trước "â" viết "g" (gập).' },
+      { w: 'ghềnh thác', d: ['gềnh thác', 'ghền thác', 'ghềnh thát'], s: 'Dòng sông đổ qua nhiều ___ dữ dội.', c: 'ck_ggh_ngngh', lv: 'kho', gr: '2', t: 'Trước "ê" bắt buộc viết "gh" (ghềnh).' },
+      { w: 'gồ ghề', d: ['gồ gề', 'ghồ ghề', 'gồ ghềnh'], s: 'Mặt đường chưa tráng nhựa còn rất ___.', c: 'ck_ggh_ngngh', lv: 'kha', gr: '1', t: 'Trước "ô" viết "g" (gồ), trước "ê" viết "gh" (ghề).' },
+      { w: 'ghi chép', d: ['gi chép', 'ghi trép', 'ghy chép'], s: 'Bạn Lan ___ bài giảng của cô rất cẩn thận.', c: 'ck_ggh_ngngh', lv: 'kha', gr: '1', t: 'Trước "i" phải viết "gh" (ghi).' },
+      { w: 'ghé thăm', d: ['gé thăm', 'ghé thămh', 'ghế thăm'], s: 'Cuối tuần, gia đình em ___ nhà ông bà ngoại.', c: 'ck_ggh_ngngh', lv: 'kha', gr: '1', t: 'Trước "e" bắt buộc viết "gh" (ghé).' },
+      { w: 'ghen tị', d: ['gen tị', 'gheng tị', 'ghen ty'], s: 'Chúng ta không nên ___ với thành công của bạn.', c: 'ck_ggh_ngngh', lv: 'kha', gr: '2', t: 'Trước "e" luôn viết "gh" (ghen).' },
+      { w: 'ghìm chặt', d: ['gìm chặt', 'ghìm chặc', 'ghìn chặt'], s: 'Chú kỵ sĩ ___ dây cương con ngựa.', c: 'ck_ggh_ngngh', lv: 'kho', gr: '2', t: 'Trước "i" phải viết "gh" (ghìm), vần "ăt" (chặt).' },
+      { w: 'gánh gồng', d: ['ghánh gồng', 'gánh ghồng', 'gán gồng'], s: 'Bà ngoại ___ rau ra chợ từ sáng sớm.', c: 'ck_ggh_ngngh', lv: 'kha', gr: '2', t: 'Trước "a" và "ô" chỉ viết "g" đơn (gánh gồng).' },
+      { w: 'nghiêng ngả', d: ['ngiêng ngả', 'nghiêng ngã', 'nghiên ngả'], s: 'Gió bão thổi mạnh làm hàng cây ___.', c: 'ck_ggh_ngngh', lv: 'kho', gr: '2', t: 'Trước "iê" viết "ngh" (nghiêng), trước "a" viết "ng" (ngả - dấu hỏi).' },
+      { w: 'nghênh ngang', d: ['ngênh ngang', 'nghênh nghang', 'nghên ngang'], s: 'Chú cua bò ___ trên bãi cát.', c: 'ck_ggh_ngngh', lv: 'kho', gr: '2', t: 'Trước "ê" viết "ngh" (nghênh), trước "a" viết "ng" (ngang).' },
+      { w: 'ngẫm nghĩ', d: ['ngẫm ngĩ', 'ngẩm nghĩ', 'nghẫm nghĩ'], s: 'Em ngồi ___ rất lâu trước khi trả lời.', c: 'ck_ggh_ngngh', lv: 'kho', gr: '2', t: 'Trước "â" viết "ng" (ngẫm), trước "i" viết "ngh" (nghĩ), cả hai đều dấu ngã.' },
+      { w: 'nghẹn ngào', d: ['ngẹn ngào', 'nghẹn nghào', 'nghẹn ngàu'], s: 'Bé ___ xúc động khi nhận được quà của mẹ.', c: 'ck_ggh_ngngh', lv: 'kha', gr: '2', t: 'Trước "e" viết "ngh" (nghẹn), trước "a" viết "ng" (ngào).' },
+      { w: 'nghịch ngợm', d: ['ngịch ngợm', 'nghịt ngợm', 'nghịch nghợm'], s: 'Chú mèo con rất ___, hay vờn cuộn len.', c: 'ck_ggh_ngngh', lv: 'kha', gr: '1', t: 'Trước "i" viết "ngh" (nghịch), trước "ơ" viết "ng" (ngợm).' },
+      { w: 'nghiêm trang', d: ['ngiêm trang', 'nghiêm chang', 'nghiêng trang'], s: 'Toàn trường đứng ___ làm lễ chào cờ.', c: 'ck_ggh_ngngh', lv: 'kha', gr: '2', t: 'Trước "iê" viết "ngh" (nghiêm), trang nghiêm viết "tr".' },
+      { w: 'nghề nghiệp', d: ['ngề nghiệp', 'nghề ngiệp', 'nghề nghiệt'], s: 'Mỗi ___ trong xã hội đều đáng trân trọng.', c: 'ck_ggh_ngngh', lv: 'kha', gr: '2', t: 'Trước "ê" và "iê" đều phải viết "ngh" (nghề nghiệp).' },
+      { w: 'nghệ sĩ', d: ['ngệ sĩ', 'nghệ sỹ', 'nghệ xĩ'], s: 'Cô là một ___ múa rất tài năng.', c: 'ck_ggh_ngngh', lv: 'kha', gr: '2', t: 'Trước "ê" viết "ngh" (nghệ), sĩ viết "s" và dấu ngã.' },
+      { w: 'ngỡ ngàng', d: ['nghỡ ngàng', 'ngở ngàng', 'ngỡ ngàn'], s: 'Em ___ trước vẻ đẹp rực rỡ của vườn hoa.', c: 'ck_ggh_ngngh', lv: 'kha', gr: '2', t: 'Trước "ơ" và "a" viết "ng" đơn, từ "ngỡ" mang dấu ngã.' },
+
+      // --- CHUYÊN ĐỀ 2: Âm đầu s/x, ch/tr (28 từ) ---
+      { w: 'sáng sủa', d: ['xáng xủa', 'sáng xủa', 'sáng sũa'], s: 'Căn phòng có cửa sổ rộng nên rất ___.', c: 'sx_chtr', lv: 'kha', gr: '1', t: 'Từ láy âm đầu "s" (sáng sủa), sủa mang dấu hỏi.' },
+      { w: 'sẵn sàng', d: ['xẵn xàng', 'sẳn sàng', 'sẵn sàn'], s: 'Chúng em luôn ___ giúp đỡ bạn bè.', c: 'sx_chtr', lv: 'kha', gr: '1', t: 'Cả hai tiếng đều viết "s", "sẵn" mang dấu ngã.' },
+      { w: 'sặc sỡ', d: ['xặc xỡ', 'sặc sở', 'sặt sỡ'], s: 'Đàn bướm có đôi cánh màu sắc ___.', c: 'sx_chtr', lv: 'kha', gr: '2', t: 'Từ láy âm đầu "s", "sỡ" mang dấu ngã.' },
+      { w: 'sừng sững', d: ['xừng xững', 'sừng sửng', 'sừng sũng'], s: 'Ngọn núi cao ___ vươn lên giữa mây trời.', c: 'sx_chtr', lv: 'kho', gr: '2', t: 'Từ láy âm đầu "s", "sững" mang dấu ngã.' },
+      { w: 'sột soạt', d: ['xột xoạt', 'sột soạc', 'sộc soạt'], s: 'Tiếng lá khô kêu ___ dưới bước chân.', c: 'sx_chtr', lv: 'kho', gr: '2', t: 'Âm đầu "s", âm cuối "t" (sột soạt).' },
+      { w: 'san sẻ', d: ['xan xẻ', 'san xẻ', 'san sẽ'], s: 'Bạn bè biết ___ niềm vui và nỗi buồn với nhau.', c: 'sx_chtr', lv: 'kha', gr: '2', t: 'Cả hai tiếng đều viết "s", "sẻ" mang dấu hỏi.' },
+      { w: 'sâu sắc', d: ['xâu xắc', 'sâu xắc', 'sâu sắt'], s: 'Câu chuyện để lại cho em ấn tượng ___.', c: 'sx_chtr', lv: 'kha', gr: '2', t: 'Cả hai tiếng viết "s", "sắc" vần "ăc".' },
+      { w: 'sương sớm', d: ['xương sớm', 'sương xớm', 'sươn sớm'], s: 'Những giọt ___ long lanh đọng trên lá cỏ.', c: 'sx_chtr', lv: 'kha', gr: '1', t: 'Sương (hơi nước) viết "s", khác với xương (xương cá) viết "x".' },
+      { w: 'xôn xao', d: ['sôn sao', 'xôn sao', 'xông xao'], s: 'Sân trường ___ tiếng cười nói ngày khai giảng.', c: 'sx_chtr', lv: 'kha', gr: '2', t: 'Từ láy âm đầu "x" (xôn xao).' },
+      { w: 'xào xạc', d: ['sào sạc', 'xào xạt', 'xào sạc'], s: 'Gió thổi qua hàng tre nghe tiếng lá ___.', c: 'sx_chtr', lv: 'kho', gr: '2', t: 'Từ láy âm đầu "x", vần "ac" (xào xạc).' },
+      { w: 'xoay xở', d: ['soay sở', 'xoay sở', 'xoay xỡ'], s: 'Gặp tình huống khó, bạn ấy vẫn bình tĩnh ___.', c: 'sx_chtr', lv: 'kho', gr: '2', t: 'Cả hai tiếng viết "x", "xở" mang dấu hỏi.' },
+      { w: 'xuất sắc', d: ['suất sắc', 'xuất xắc', 'xuấc sắc'], s: 'Bạn Minh hoàn thành bài thi một cách ___.', c: 'sx_chtr', lv: 'kho', gr: '2', t: 'Xuất viết "x", sắc viết "s" (xuất sắc).' },
+      { w: 'xối xả', d: ['sối sả', 'xối sả', 'xối xã'], s: 'Cơn mưa rào mùa hạ đổ xuống ___.', c: 'sx_chtr', lv: 'kho', gr: '2', t: 'Từ láy âm đầu "x", "xả" mang dấu hỏi.' },
+      { w: 'xanh xao', d: ['sanh sao', 'xanh sao', 'xan xao'], s: 'Sau trận ốm, khuôn mặt bé trông hơi ___.', c: 'sx_chtr', lv: 'kha', gr: '2', t: 'Màu xanh viết "x", từ láy "xanh xao" đều viết "x".' },
+      { w: 'chập chững', d: ['trập trững', 'chập chửng', 'chập trững'], s: 'Em bé đang tập đi những bước ___.', c: 'sx_chtr', lv: 'kho', gr: '2', t: 'Từ láy âm đầu "ch", "chững" mang dấu ngã.' },
+      { w: 'chênh vênh', d: ['trênh vênh', 'chên vên', 'chênh vên'], s: 'Ngôi nhà nhỏ nằm ___ trên sườn đồi.', c: 'sx_chtr', lv: 'kha', gr: '2', t: 'Âm đầu "ch", vần "ênh" (chênh vênh).' },
+      { w: 'chải chuốt', d: ['trải truốt', 'chải chuốc', 'chãi chuốt'], s: 'Chú mèo hay liếm lông để ___ bộ áo mượt.', c: 'sx_chtr', lv: 'kho', gr: '2', t: 'Cả hai tiếng viết "ch", "chải" dấu hỏi, "chuốt" vần "uôt".' },
+      { w: 'chắt chiu', d: ['trắt triu', 'chắc chiu', 'chắt triu'], s: 'Con ong ___ từng giọt mật ngọt cho đời.', c: 'sx_chtr', lv: 'kho', gr: '2', t: 'Từ láy âm đầu "ch", "chắt" vần "ăt".' },
+      { w: 'chín chắn', d: ['trín trắn', 'chín trắn', 'chính chắn'], s: 'Anh Hai suy nghĩ rất ___ và biết nhường em.', c: 'sx_chtr', lv: 'kha', gr: '2', t: 'Từ láy âm đầu "ch", vần "in" và "ăn".' },
+      { w: 'chững chạc', d: ['trững trạc', 'chửng chạc', 'chững chạt'], s: 'Mặc bộ đồng phục mới, Nam trông thật ___.', c: 'sx_chtr', lv: 'kho', gr: '2', t: 'Âm đầu "ch", "chững" dấu ngã, "chạc" vần "ac".' },
+      { w: 'trung thực', d: ['chung thực', 'trung thục', 'trung thược'], s: 'Nhặt được của rơi trả người đánh mất là đức tính ___.', c: 'sx_chtr', lv: 'kha', gr: '2', t: 'Trung thực (ngay thẳng) viết "tr".' },
+      { w: 'trách nhiệm', d: ['chách nhiệm', 'trát nhiệm', 'trách nghiện'], s: 'Mỗi học sinh cần có ___ giữ gìn lớp học sạch đẹp.', c: 'sx_chtr', lv: 'kha', gr: '2', t: 'Trách nhiệm viết "tr" và vần "ach".' },
+      { w: 'trập trùng', d: ['chập chùng', 'trập chùng', 'trập trùn'], s: 'Phía xa là những dãy núi ___ nối tiếp nhau.', c: 'sx_chtr', lv: 'kho', gr: '2', t: 'Từ láy âm đầu "tr" (trập trùng).' },
+      { w: 'trăn trở', d: ['chăn chở', 'trăn chở', 'trăn trỡ'], s: 'Bác nông dân ___ mong trời sớm đổ mưa.', c: 'sx_chtr', lv: 'kho', gr: '2', t: 'Từ láy âm đầu "tr", "trở" mang dấu hỏi.' },
+      { w: 'trịnh trọng', d: ['chịnh chọng', 'trịnh chọng', 'trịn trọng'], s: 'Thầy hiệu trưởng ___ trao phần thưởng cho các bạn.', c: 'sx_chtr', lv: 'kho', gr: '2', t: 'Cả hai tiếng đều viết "tr" (trịnh trọng).' },
+      { w: 'trân trọng', d: ['chân chọng', 'trân chọng', 'trâng trọng'], s: 'Em luôn ___ công ơn dạy dỗ của thầy cô.', c: 'sx_chtr', lv: 'kha', gr: '2', t: 'Cả hai tiếng đều viết "tr" (trân trọng).' },
+      { w: 'trong trẻo', d: ['chong trẻo', 'trong chẻo', 'trong trẽo'], s: 'Tiếng chim hót buổi sáng nghe thật ___.', c: 'sx_chtr', lv: 'kha', gr: '1', t: 'Từ láy âm đầu "tr", "trẻo" mang dấu hỏi.' },
+      { w: 'trưởng thành', d: ['chưởng thành', 'trưỡng thành', 'trưởng thàn'], s: 'Qua mỗi năm học, chúng em lại thêm ___.', c: 'sx_chtr', lv: 'kha', gr: '2', t: 'Trưởng thành viết "tr", "trưởng" mang dấu hỏi.' },
+
+      // --- CHUYÊN ĐỀ 3: Âm đầu l/n, r/d/gi (30 từ) ---
+      { w: 'lấp lánh', d: ['nấp nánh', 'lấp nánh', 'lấc lánh'], s: 'Bầu trời đêm có hàng ngàn ngôi sao ___.', c: 'ln_rdgi', lv: 'kha', gr: '1', t: 'Từ láy âm đầu "l" (lấp lánh).' },
+      { w: 'lặng lẽ', d: ['nặng nẽ', 'lặng lẻ', 'lặn lẽ'], s: 'Cô lao công ___ quét sạch sân trường mỗi sớm.', c: 'ln_rdgi', lv: 'kha', gr: '2', t: 'Từ láy âm đầu "l", "lẽ" mang dấu ngã.' },
+      { w: 'lúng túng', d: ['núng túng', 'lúng tún', 'lún túng'], s: 'Vì chưa thuộc bài nên bạn ấy trả lời còn ___.', c: 'ln_rdgi', lv: 'kha', gr: '2', t: 'Lúng viết "l", vần "ung" (lúng túng).' },
+      { w: 'lưu luyến', d: ['nưu nuyến', 'lưu nuyến', 'lưu luyếnh'], s: 'Ngày chia tay lớp 2, ai cũng thấy ___ thầy cô.', c: 'ln_rdgi', lv: 'kho', gr: '2', t: 'Từ láy âm đầu "l", vần "ưu" và "uyên".' },
+      { w: 'lanh lợi', d: ['nanh nợi', 'lanh nợi', 'lan lợi'], s: 'Chú sóc nâu có đôi mắt tròn xoe, rất ___.', c: 'ln_rdgi', lv: 'kha', gr: '1', t: 'Từ láy âm đầu "l" (lanh lợi).' },
+      { w: 'loanh quanh', d: ['noanh quanh', 'loan quanh', 'loanh quăng'], s: 'Chú cún con chạy ___ quanh sân đón chủ.', c: 'ln_rdgi', lv: 'kho', gr: '2', t: 'Âm đầu "l", vần "oanh" (loanh quanh).' },
+      { w: 'náo nức', d: ['láo lức', 'náo lức', 'náo nứt'], s: 'Các bạn nhỏ ___ chờ đón đêm hội trăng rằm.', c: 'ln_rdgi', lv: 'kha', gr: '2', t: 'Từ láy âm đầu "n", "nức" vần "ưc".' },
+      { w: 'nâng niu', d: ['lâng liu', 'nâng liu', 'nân niu'], s: 'Bé ___ từng bông hoa nhỏ trong vườn.', c: 'ln_rdgi', lv: 'kha', gr: '1', t: 'Từ láy âm đầu "n" (nâng niu).' },
+      { w: 'nôn nao', d: ['lôn lao', 'nôn lao', 'nông nao'], s: 'Lòng em ___ mong đến ngày về thăm quê.', c: 'ln_rdgi', lv: 'kha', gr: '2', t: 'Từ láy âm đầu "n" (nôn nao).' },
+      { w: 'nắn nót', d: ['lắn lót', 'nắn lót', 'nắng nót'], s: 'Em ___ viết từng nét chữ vào vở sạch đẹp.', c: 'ln_rdgi', lv: 'kha', gr: '1', t: 'Từ láy âm đầu "n", "nắn" vần "ăn", "nót" vần "ot".' },
+      { w: 'nồng nàn', d: ['lồng làn', 'nồng làn', 'nồng nàng'], s: 'Hương hoa sữa tỏa ra thơm ___ khắp phố.', c: 'ln_rdgi', lv: 'kho', gr: '2', t: 'Từ láy âm đầu "n", "nàn" kết thúc bằng "n".' },
+      { w: 'nao núng', d: ['lao lúng', 'nao lúng', 'nao nún'], s: 'Dù gặp bài toán khó, em vẫn không hề ___.', c: 'ln_rdgi', lv: 'kho', gr: '2', t: 'Từ láy âm đầu "n" (nao núng).' },
+      { w: 'rực rỡ', d: ['dực dỡ', 'giực giỡ', 'rực rở'], s: 'Mùa hè đến, hoa phượng nở đỏ ___ sân trường.', c: 'ln_rdgi', lv: 'kha', gr: '1', t: 'Từ láy âm đầu "r", "rỡ" mang dấu ngã.' },
+      { w: 'rộn ràng', d: ['dộn dàng', 'giộn giàng', 'rộn ràn'], s: 'Không khí đón Tết thật vui tươi và ___.', c: 'ln_rdgi', lv: 'kha', gr: '1', t: 'Từ láy âm đầu "r" (rộn ràng).' },
+      { w: 'rạng rỡ', d: ['dạng dỡ', 'giạng giỡ', 'rạng rở'], s: 'Gương mặt bé ___ niềm vui khi được điểm 10.', c: 'ln_rdgi', lv: 'kha', gr: '2', t: 'Từ láy âm đầu "r", "rỡ" mang dấu ngã.' },
+      { w: 'rụt rè', d: ['dụt dè', 'giụt giè', 'rục rè'], s: 'Ngày đầu đi học, bé còn hơi ___ nép sau mẹ.', c: 'ln_rdgi', lv: 'kha', gr: '1', t: 'Từ láy âm đầu "r", "rụt" vần "ut".' },
+      { w: 'róc rách', d: ['dóc dách', 'gióc giách', 'rót rách'], s: 'Dòng suối nhỏ chảy ___ qua khe đá.', c: 'ln_rdgi', lv: 'kha', gr: '2', t: 'Từ láy âm đầu "r", mô phỏng tiếng nước chảy.' },
+      { w: 'rắc rối', d: ['dắc dối', 'giắc giối', 'rắt rối'], s: 'Bài toán có nhiều bước hơi ___ nhưng rất thú vị.', c: 'ln_rdgi', lv: 'kho', gr: '2', t: 'Từ láy âm đầu "r", "rắc" vần "ăc".' },
+      { w: 'dịu dàng', d: ['rịu ràng', 'giịu giàng', 'dịu dàn'], s: 'Cô giáo luôn nói chuyện rất ___ với học sinh.', c: 'ln_rdgi', lv: 'kha', gr: '1', t: 'Từ láy âm đầu "d" (dịu dàng).' },
+      { w: 'dũng cảm', d: ['rũng cảm', 'giũng cảm', 'dủng cảm'], s: 'Bạn nhỏ đã ___ cứu chú chim non bị ngã.', c: 'ln_rdgi', lv: 'kha', gr: '2', t: 'Dũng cảm viết "d", "dũng" dấu ngã, "cảm" dấu hỏi.' },
+      { w: 'duyên dáng', d: ['ruyên ráng', 'giuyên giáng', 'duyên dán'], s: 'Cô gái mặc áo dài trông thật ___.', c: 'ln_rdgi', lv: 'kho', gr: '2', t: 'Từ láy âm đầu "d", vần "uyên" (duyên dáng).' },
+      { w: 'dẻo dai', d: ['rẻo rai', 'giẻo giai', 'dẽo dai'], s: 'Tập thể dục mỗi sáng giúp cơ thể thêm ___.', c: 'ln_rdgi', lv: 'kha', gr: '2', t: 'Từ láy âm đầu "d", "dẻo" mang dấu hỏi.' },
+      { w: 'dồi dào', d: ['rồi rào', 'giồi giàu', 'dồi giàu'], s: 'Chúc ông bà luôn có sức khỏe ___.', c: 'ln_rdgi', lv: 'kha', gr: '2', t: 'Từ láy âm đầu "d" (dồi dào).' },
+      { w: 'dày dặn', d: ['rày rặn', 'giày giặn', 'dày dặng'], s: 'Chiếc áo khoác ___ giúp bé giữ ấm mùa đông.', c: 'ln_rdgi', lv: 'kho', gr: '2', t: 'Từ láy âm đầu "d", "dặn" kết thúc bằng "n".' },
+      { w: 'giản dị', d: ['dản dị', 'rản rị', 'giãn dị'], s: 'Bác Hồ sống rất ___ và gần gũi với nhân dân.', c: 'ln_rdgi', lv: 'kho', gr: '2', t: 'Giản viết "gi" (dấu hỏi), dị viết "d" (giản dị).' },
+      { w: 'giữ gìn', d: ['dữ dìn', 'rữ rìn', 'giử gìn'], s: 'Chúng em cùng nhau ___ vệ sinh trường lớp.', c: 'ln_rdgi', lv: 'kha', gr: '1', t: 'Cả hai tiếng viết "gi", "giữ" mang dấu ngã.' },
+      { w: 'giòn giã', d: ['dòn dã', 'ròn rã', 'giòn giả'], s: 'Tiếng cười nói vang lên ___ khắp sân nhà.', c: 'ln_rdgi', lv: 'kho', gr: '2', t: 'Từ láy âm đầu "gi", "giã" mang dấu ngã.' },
+      { w: 'giục giã', d: ['dục dã', 'rục rã', 'giục giả'], s: 'Tiếng trống trường ___ các bạn nhanh chân vào lớp.', c: 'ln_rdgi', lv: 'kho', gr: '2', t: 'Từ láy âm đầu "gi", "giã" mang dấu ngã.' },
+      { w: 'giải thích', d: ['dải thích', 'rải thích', 'giãi thích'], s: 'Cô giáo ___ bài tập rất dễ hiểu.', c: 'ln_rdgi', lv: 'kha', gr: '2', t: 'Giải viết "gi" và mang dấu hỏi (giải thích).' },
+      { w: 'giọt sương', d: ['dọt sương', 'rọt sương', 'giọt xương'], s: 'Ánh nắng chiếu vào ___ long lanh như hạt ngọc.', c: 'ln_rdgi', lv: 'kha', gr: '1', t: 'Giọt viết "gi", sương (hơi nước) viết "s".' },
+
+      // --- CHUYÊN ĐỀ 4: Thanh Hỏi (?) & Thanh Ngã (~) (30 từ) ---
+      { w: 'cẩn thận', d: ['cẫn thận', 'cẩn thậng', 'cẫn thậng'], s: 'Khi qua đường, em phải quan sát thật ___.', c: 'hoi_nga', lv: 'kha', gr: '1', t: 'Cẩn thận mang dấu hỏi (cẩn).' },
+      { w: 'lỏng lẻo', d: ['lõng lẽo', 'lỏng lẽo', 'lõng lẻo'], s: 'Chiếc ốc vít bị ___ nên ghế hơi lung lay.', c: 'hoi_nga', lv: 'kha', gr: '2', t: 'Từ láy cùng thanh hỏi: lỏng lẻo.' },
+      { w: 'thảnh thơi', d: ['thãnh thơi', 'thản thơi', 'thảnh thây'], s: 'Làm xong bài tập, em thấy thật ___ đọc truyện.', c: 'hoi_nga', lv: 'kha', gr: '2', t: 'Thảnh mang dấu hỏi, vần "anh" (thảnh thơi).' },
+      { w: 'sảng khoái', d: ['sãng khoái', 'xảng khoái', 'sản khoái'], s: 'Hít thở không khí buổi sớm thật ___.', c: 'hoi_nga', lv: 'kho', gr: '2', t: 'Sảng viết "s", vần "ang", dấu hỏi (sảng khoái).' },
+      { w: 'tưởng tượng', d: ['tưỡng tượng', 'tưởng tượn', 'tưỡng tượn'], s: 'Các bạn nhỏ có trí ___ rất phong phú.', c: 'hoi_nga', lv: 'kha', gr: '2', t: 'Tưởng mang dấu hỏi (tưởng tượng).' },
+      { w: 'vất vả', d: ['vất vã', 'vấc vả', 'vất vảh'], s: 'Bố mẹ làm việc ___ để nuôi em khôn lớn.', c: 'hoi_nga', lv: 'kha', gr: '1', t: 'Vả mang dấu hỏi (vất vả).' },
+      { w: 'mỏng manh', d: ['mõng manh', 'mỏng man', 'mõng man'], s: 'Cánh hoa bướm ___ rung rinh trong gió.', c: 'hoi_nga', lv: 'kha', gr: '2', t: 'Mỏng mang dấu hỏi (mỏng manh).' },
+      { w: 'phẳng lặng', d: ['phẵng lặng', 'phẳng nặng', 'phẳn lặng'], s: 'Mặt hồ buổi sáng ___ như tờ gương.', c: 'hoi_nga', lv: 'kha', gr: '2', t: 'Phẳng mang dấu hỏi (phẳng lặng).' },
+      { w: 'khỏe mạnh', d: ['khõe mạnh', 'khỏe mạn', 'khoẻ mặn'], s: 'Ăn đủ chất giúp cơ thể luôn ___.', c: 'hoi_nga', lv: 'kha', gr: '1', t: 'Khỏe mang dấu hỏi (khỏe mạnh).' },
+      { w: 'nhảy nhót', d: ['nhãy nhót', 'nhảy nhóc', 'nhãi nhót'], s: 'Đàn chim sẻ ___ vui vẻ trên cành cây.', c: 'hoi_nga', lv: 'kha', gr: '1', t: 'Nhảy mang dấu hỏi (nhảy nhót).' },
+      { w: 'củng cố', d: ['cũng cố', 'củng cổ', 'cũng cổ'], s: 'Bài tập cuối tuần giúp em ___ kiến thức đã học.', c: 'hoi_nga', lv: 'kho', gr: '2', t: 'Củng mang dấu hỏi (củng cố).' },
+      { w: 'mải mê', d: ['mãi mê', 'mải mệt', 'mãi mệt'], s: 'Bé ___ đọc cuốn truyện tranh hay quá!', c: 'hoi_nga', lv: 'kho', gr: '2', t: 'Mải (say sưa) mang dấu hỏi, khác với mãi (lâu dài) dấu ngã.' },
+      { w: 'bảo vệ', d: ['bão vệ', 'bảo vể', 'bão vễ'], s: 'Chúng ta cần chung tay ___ môi trường xanh.', c: 'hoi_nga', lv: 'kha', gr: '1', t: 'Bảo (che chở) mang dấu hỏi, khác với bão (gió bão) dấu ngã.' },
+      { w: 'lảo đảo', d: ['lão đảo', 'lảo đão', 'lão đão'], s: 'Chú gà con chạy vội nên bước đi hơi ___.', c: 'hoi_nga', lv: 'kho', gr: '2', t: 'Cả hai tiếng đều mang dấu hỏi: lảo đảo.' },
+      { w: 'sửa chữa', d: ['sữa chữa', 'sửa chửa', 'sữa chửa'], s: 'Bố đang ___ chiếc xe đạp bị hỏng cho em.', c: 'hoi_nga', lv: 'kho', gr: '2', t: 'Sửa (dấu hỏi) - chữa (dấu ngã). Khác với sữa uống (dấu ngã).' },
+      { w: 'rảnh rỗi', d: ['rãnh rỗi', 'rảnh rổi', 'rãnh rổi'], s: 'Khi ___, em thường giúp mẹ nhặt rau.', c: 'hoi_nga', lv: 'kho', gr: '2', t: 'Rảnh (dấu hỏi) - rỗi (dấu ngã).' },
+      { w: 'kỹ lưỡng', d: ['kỷ lưỡng', 'kỹ lưởng', 'kỷ lưởng'], s: 'Em kiểm tra bài làm thật ___ trước khi nộp.', c: 'hoi_nga', lv: 'kho', gr: '2', t: 'Cả hai tiếng đều mang dấu ngã: kỹ lưỡng.' },
+      { w: 'vững vàng', d: ['vửng vàng', 'vững vàn', 'vửng vàn'], s: 'Cây cổ thụ đứng ___ trước gió bão.', c: 'hoi_nga', lv: 'kha', gr: '2', t: 'Vững mang dấu ngã (vững vàng).' },
+      { w: 'nỗ lực', d: ['nổ lực', 'lỗ lực', 'nỗ lựt'], s: 'Nhờ ___ học tập, bạn ấy đã tiến bộ vượt bậc.', c: 'hoi_nga', lv: 'kho', gr: '2', t: 'Nỗ (cố gắng) mang dấu ngã, khác với nổ (pháo nổ) dấu hỏi.' },
+      { w: 'nhẫn nại', d: ['nhẩn nại', 'nhẫn lại', 'nhẩn lại'], s: 'Chú kiến ___ tha từng hạt gạo về tổ.', c: 'hoi_nga', lv: 'kho', gr: '2', t: 'Nhẫn (kiên trì) mang dấu ngã.' },
+      { w: 'sạch sẽ', d: ['sạch sẻ', 'xạch xẽ', 'sặt sẽ'], s: 'Quần áo của bé lúc nào cũng thơm tho, ___.', c: 'hoi_nga', lv: 'kha', gr: '1', t: 'Sẽ trong "sạch sẽ" mang dấu ngã.' },
+      { w: 'bỡ ngỡ', d: ['bở ngở', 'bỡ ngở', 'bở ngỡ'], s: 'Ngày đầu vào lớp 1, bạn nào cũng hơi ___.', c: 'hoi_nga', lv: 'kha', gr: '2', t: 'Cả hai tiếng đều mang dấu ngã: bỡ ngỡ.' },
+      { w: 'cũ kỹ', d: ['củ kỷ', 'cũ kỷ', 'củ kỹ'], s: 'Chiếc đồng hồ ___ nhưng vẫn chạy rất đúng giờ.', c: 'hoi_nga', lv: 'kho', gr: '2', t: 'Cả hai tiếng đều mang dấu ngã: cũ kỹ.' },
+      { w: 'mũm mĩm', d: ['mủm mỉm', 'mũm mỉm', 'mủm mĩm'], s: 'Em bé có đôi má ___ thật đáng yêu.', c: 'hoi_nga', lv: 'kha', gr: '1', t: 'Từ láy cùng dấu ngã: mũm mĩm.' },
+      { w: 'lễ phép', d: ['lể phép', 'nễ phép', 'lễ phéc'], s: 'Học sinh ___ chào hỏi thầy cô khi gặp mặt.', c: 'hoi_nga', lv: 'kha', gr: '1', t: 'Lễ mang dấu ngã (lễ phép).' },
+      { w: 'mãnh liệt', d: ['mảnh liệt', 'mãnh liệc', 'mảnh liệc'], s: 'Cơn sóng biển vỗ vào bờ thật ___.', c: 'hoi_nga', lv: 'kho', gr: '2', t: 'Mãnh (mạnh mẽ) mang dấu ngã.' },
+      { w: 'tĩnh lặng', d: ['tỉnh lặng', 'tĩnh nặng', 'tỉnh nặng'], s: 'Khu vườn buổi trưa thật yên bình và ___.', c: 'hoi_nga', lv: 'kho', gr: '2', t: 'Tĩnh (yên ắng) mang dấu ngã, khác với tỉnh giấc (dấu hỏi).' },
+      { w: 'bỗng nhiên', d: ['bổng nhiên', 'bỗng nhiêng', 'bổng nhiêng'], s: 'Trời đang nắng đẹp ___ đổ cơn mưa rào.', c: 'hoi_nga', lv: 'kha', gr: '2', t: 'Bỗng mang dấu ngã (bỗng nhiên).' },
+      { w: 'lững thững', d: ['lửng thửng', 'lững thửng', 'lửng thững'], s: 'Đàn trâu ___ bước về làng khi chiều xuống.', c: 'hoi_nga', lv: 'kho', gr: '2', t: 'Cả hai tiếng đều mang dấu ngã: lững thững.' },
+      { w: 'ngoan ngoãn', d: ['ngoan ngoản', 'ngoang ngoãn', 'ngoan ngoãng'], s: 'Bé ___ nghe lời ông bà và bố mẹ.', c: 'hoi_nga', lv: 'kha', gr: '1', t: 'Ngoãn mang dấu ngã, âm cuối "n" (ngoan ngoãn).' },
+
+      // --- CHUYÊN ĐỀ 5: Vần khó & Âm cuối (30 từ) ---
+      { w: 'bàng hoàng', d: ['bàn hoàn', 'bàng hoàn', 'bàn hoàng'], s: 'Cả xóm ___ khi nghe tin cơn bão lớn sắp đổ bộ.', c: 'van_amcuoi', lv: 'kho', gr: '2', t: 'Cả hai tiếng đều kết thúc bằng "ng": bàng hoàng.' },
+      { w: 'nhẹ nhàng', d: ['nhẹ ngàn', 'nhẻ nhàng', 'nhẹ nhàn'], s: 'Cơn gió thu thổi ___ qua khung cửa sổ.', c: 'van_amcuoi', lv: 'kha', gr: '1', t: 'Nhàng vần "ang" (nhẹ nhàng).' },
+      { w: 'gọn gàng', d: ['gọn gàn', 'gọng gàng', 'gọn gàngh'], s: 'Em xếp sách vở thật ___ trên bàn học.', c: 'van_amcuoi', lv: 'kha', gr: '1', t: 'Gọn vần "on", gàng vần "ang" (gọn gàng).' },
+      { w: 'bát ngát', d: ['bác ngác', 'bát ngác', 'bác ngát'], s: 'Cánh đồng lúa chín trải dài ___ đến tận chân trời.', c: 'van_amcuoi', lv: 'kha', gr: '2', t: 'Cả hai tiếng đều vần "at": bát ngát.' },
+      { w: 'mộc mạc', d: ['một mạt', 'mộc mạt', 'một mạc'], s: 'Lời hát ru của bà thật giản dị và ___.', c: 'van_amcuoi', lv: 'kho', gr: '2', t: 'Cả hai tiếng kết thúc bằng "c": mộc mạc.' },
+      { w: 'ngơ ngác', d: ['ngơ ngát', 'nghơ ngác', 'ngơ ngắt'], s: 'Chú nai con đứng ___ nhìn quanh khu rừng.', c: 'van_amcuoi', lv: 'kha', gr: '2', t: 'Ngác vần "ac" (ngơ ngác).' },
+      { w: 'khao khát', d: ['khao khác', 'khau khát', 'khao khắt'], s: 'Các bạn nhỏ ___ được khám phá vũ trụ bao la.', c: 'van_amcuoi', lv: 'kha', gr: '2', t: 'Khát vần "at" (khao khát).' },
+      { w: 'thắc mắc', d: ['thắt mắt', 'thắc mắt', 'thắt mắc'], s: 'Nếu có điều gì ___, em hãy mạnh dạn hỏi cô giáo.', c: 'van_amcuoi', lv: 'kha', gr: '2', t: 'Cả hai tiếng đều vần "ăc": thắc mắc.' },
+      { w: 'chặt chẽ', d: ['chặc chẽ', 'chặt chẻ', 'trặt trẽ'], s: 'Các bạn nắm tay nhau thật ___ khi chơi kéo co.', c: 'van_amcuoi', lv: 'kho', gr: '2', t: 'Chặt vần "ăt", chẽ mang dấu ngã.' },
+      { w: 'đặc sắc', d: ['đặt sắt', 'đặc sắt', 'đặt sắc'], s: 'Tiết mục múa lân đêm Trung thu vô cùng ___.', c: 'van_amcuoi', lv: 'kha', gr: '2', t: 'Cả hai tiếng đều vần "ăc": đặc sắc.' },
+      { w: 'giấc ngủ', d: ['giất ngủ', 'dấc ngủ', 'giấc ngũ'], s: 'Tiếng quạt nan của bà đưa bé vào ___ ngon.', c: 'van_amcuoi', lv: 'kha', gr: '1', t: 'Giấc vần "âc", ngủ dấu hỏi.' },
+      { w: 'nhấc bổng', d: ['nhất bổng', 'nhấc bỗng', 'nhất bỗng'], s: 'Bố khỏe lắm, ___ em lên cao quá đầu.', c: 'van_amcuoi', lv: 'kho', gr: '2', t: 'Nhấc vần "âc", bổng dấu hỏi.' },
+      { w: 'tấp nập', d: ['tấc nậc', 'tấp nậc', 'tấc nập'], s: 'Chợ hoa ngày Tết đông vui, người qua lại ___.', c: 'van_amcuoi', lv: 'kha', gr: '2', t: 'Cả hai tiếng đều vần "âp": tấp nập.' },
+      { w: 'lịch sự', d: ['lịt sự', 'nịch sự', 'lịch xự'], s: 'Nói lời cảm ơn và xin lỗi là phép ___ tối thiểu.', c: 'van_amcuoi', lv: 'kha', gr: '1', t: 'Lịch vần "ich" (lịch sự).' },
+      { w: 'tinh nghịch', d: ['tin nghịch', 'tinh nghịt', 'tinh ngịch'], s: 'Chú khỉ con rất ___, hay chuyền cành trêu bạn.', c: 'van_amcuoi', lv: 'kho', gr: '2', t: 'Tinh vần "inh", nghịch viết "ngh" và vần "ich".' },
+      { w: 'ríu rít', d: ['ríu rích', 'díu dít', 'rứu rít'], s: 'Đàn chim hót ___ trên vòm cây xanh.', c: 'van_amcuoi', lv: 'kha', gr: '1', t: 'Rít vần "it" (ríu rít).' },
+      { w: 'sung túc', d: ['xung túc', 'sung tút', 'sun túc'], s: 'Chúc mọi gia đình năm mới ấm no, ___.', c: 'van_amcuoi', lv: 'kho', gr: '2', t: 'Sung viết "s", túc vần "uc" (sung túc).' },
+      { w: 'phút chốc', d: ['phúc chốc', 'phút chốt', 'phúc chốt'], s: 'Chỉ trong ___, cầu vồng đã hiện ra sau mưa.', c: 'van_amcuoi', lv: 'kho', gr: '2', t: 'Phút vần "ut", chốc vần "ôc" (phút chốc).' },
+      { w: 'siêng năng', d: ['siên năng', 'xiêng năng', 'siêng năn'], s: 'Bạn Hà rất ___ học bài và giúp đỡ bố mẹ.', c: 'van_amcuoi', lv: 'kha', gr: '1', t: 'Siêng viết "s" và vần "iêng" (siêng năng).' },
+      { w: 'thiêng liêng', d: ['thiên liên', 'thiêng liên', 'thiên liêng'], s: 'Tình cảm gia đình là điều vô cùng ___.', c: 'van_amcuoi', lv: 'kho', gr: '2', t: 'Cả hai tiếng đều vần "iêng": thiêng liêng.' },
+      { w: 'kiên nhẫn', d: ['kiêng nhẫn', 'kiên nhẩn', 'ciên nhẫn'], s: 'Bé ___ ghép từng mảnh tranh cho đến khi xong.', c: 'van_amcuoi', lv: 'kha', gr: '2', t: 'Kiên vần "iên", nhẫn dấu ngã.' },
+      { w: 'chiến thắng', d: ['chiếng thắng', 'triến thắng', 'chiến thắn'], s: 'Đội bóng lớp em reo hò vui mừng khi giành ___.', c: 'van_amcuoi', lv: 'kha', gr: '2', t: 'Chiến vần "iên", thắng vần "ăng".' },
+      { w: 'vươn lên', d: ['vương lên', 'vươn nên', 'vươn lênh'], s: 'Cây mầm nhỏ cố gắng ___ đón ánh nắng mặt trời.', c: 'van_amcuoi', lv: 'kha', gr: '2', t: 'Vươn vần "ươn" (vươn lên).' },
+      { w: 'gương mẫu', d: ['gươn mẫu', 'gương mẩu', 'ghương mẫu'], s: 'Bạn lớp trưởng luôn ___ trong mọi hoạt động.', c: 'van_amcuoi', lv: 'kha', gr: '2', t: 'Gương vần "ương", mẫu dấu ngã.' },
+      { w: 'bướng bỉnh', d: ['bướn bỉnh', 'bướng bĩnh', 'bướng bỉn'], s: 'Chú dê con ___ không chịu nhường đường trên cầu.', c: 'van_amcuoi', lv: 'kho', gr: '2', t: 'Bướng vần "ương", bỉnh dấu hỏi.' },
+      { w: 'vườn tược', d: ['vường tược', 'vườn trượt', 'vườn tượt'], s: 'Ông ngoại chăm sóc ___ xanh tốt quanh năm.', c: 'van_amcuoi', lv: 'kho', gr: '2', t: 'Vườn vần "ươn", tược vần "ươc" (vườn tược).' },
+      { w: 'mượt mà', d: ['mược mà', 'mượt mài', 'mươt mà'], s: 'Bộ lông của chú thỏ trắng thật êm ái, ___.', c: 'van_amcuoi', lv: 'kha', gr: '1', t: 'Mượt vần "ươt" (mượt mà).' },
+      { w: 'ước mơ', d: ['ướt mơ', 'ướn mơ', 'ước mơi'], s: '___ của em là lớn lên trở thành bác sĩ.', c: 'van_amcuoi', lv: 'kha', gr: '1', t: 'Ước (mong muốn) vần "ươc", khác với ướt (ẩm ướt) vần "ươt".' },
+      { w: 'vượt khó', d: ['vược khó', 'vượt khói', 'vươt khó'], s: 'Bạn ấy là tấm gương ___ học giỏi của lớp.', c: 'van_amcuoi', lv: 'kha', gr: '2', t: 'Vượt vần "ươt" (vượt khó).' },
+      { w: 'rước đèn', d: ['rướt đèn', 'dước đèn', 'rước đèng'], s: 'Tối Trung thu, chúng em cùng nhau đi ___ ông sao.', c: 'van_amcuoi', lv: 'kha', gr: '1', t: 'Rước viết "r" và vần "ươc" (rước đèn).' },
+
+      // --- CHUYÊN ĐỀ 6: Vần phức tạp & Âm đệm khó (22 từ) ---
+      { w: 'loay hoay', d: ['loai hoai', 'loay quay', 'noay hoay'], s: 'Bé ___ mãi mới buộc được dây giày thật gọn.', c: 'van_phuctap', lv: 'kho', gr: '2', t: 'Cả hai tiếng đều mang vần "oay": loay hoay.' },
+      { w: 'ngoằn ngoèo', d: ['ngoằng ngoèo', 'ngoằn nghèo', 'ngoàn ngoèo'], s: 'Con suối chảy ___ uốn lượn quanh chân núi.', c: 'van_phuctap', lv: 'kho', gr: '2', t: 'Ngoằn vần "oăn", ngoèo vần "oeo" (ngoằn ngoèo).' },
+      { w: 'khuỷu tay', d: ['khỉu tay', 'khuỷ tay', 'khửu tay'], s: 'Bé bị ngã nên hơi trầy nhẹ ở ___.', c: 'van_phuctap', lv: 'kho', gr: '2', t: 'Khuỷu mang vần "uỷu" và dấu hỏi (khuỷu tay).' },
+      { w: 'khuyến khích', d: ['khuến khích', 'khuyến khít', 'khyến khích'], s: 'Cô giáo luôn ___ chúng em phát biểu xây dựng bài.', c: 'van_phuctap', lv: 'kho', gr: '2', t: 'Khuyến vần "uyên", khích vần "ich".' },
+      { w: 'thuyền buồm', d: ['thuền buồm', 'thuyền buồn', 'thuyềng buồm'], s: 'Cánh ___ trắng căng gió lướt trên mặt biển.', c: 'van_phuctap', lv: 'kha', gr: '1', t: 'Thuyền vần "uyên", buồm vần "uôm".' },
+      { w: 'tuyết trắng', d: ['tuết trắng', 'tuyếc trắng', 'tuyết chắng'], s: 'Mùa đông trên đỉnh núi cao phủ đầy ___.', c: 'van_phuctap', lv: 'kha', gr: '1', t: 'Tuyết mang vần "uyêt" (tuyết trắng).' },
+      { w: 'đêm khuya', d: ['đêm khia', 'đêm khuy', 'đêm khuia'], s: 'Trời đã ___ nhưng mẹ vẫn thức soạn giáo án.', c: 'van_phuctap', lv: 'kha', gr: '1', t: 'Khuya mang vần "uya" (đêm khuya).' },
+      { w: 'phụ huynh', d: ['phụ huyn', 'phụ hynh', 'phủ huynh'], s: 'Cuối tuần này trường tổ chức họp ___ học sinh.', c: 'van_phuctap', lv: 'kha', gr: '2', t: 'Huynh mang vần "uynh" (phụ huynh).' },
+      { w: 'luýnh quýnh', d: ['lính quýnh', 'luýn quýn', 'luýnh quính'], s: 'Gặp câu hỏi bất ngờ, bạn ấy hơi ___ tìm câu trả lời.', c: 'van_phuctap', lv: 'kho', gr: '2', t: 'Cả hai tiếng đều vần "uynh": luýnh quýnh.' },
+      { w: 'huỳnh huỵch', d: ['hình hịch', 'huỳnh huỵt', 'huỳn huỵch'], s: 'Các bạn chạy ___ ngoài sân chơi đuổi bắt.', c: 'van_phuctap', lv: 'kho', gr: '2', t: 'Vần "uynh" và vần "uych": huỳnh huỵch.' },
+      { w: 'thỏa thuận', d: ['thõa thuận', 'thỏa thuậng', 'thoả thuẩn'], s: 'Hai nhóm đã ___ xong luật chơi rất công bằng.', c: 'van_phuctap', lv: 'kho', gr: '2', t: 'Thỏa dấu hỏi (vần "oa"), thuận vần "uân".' },
+      { w: 'khoan khoái', d: ['khoang khoái', 'khoan khoáy', 'khuan khoái'], s: 'Ngâm mình trong làn nước mát thật ___.', c: 'van_phuctap', lv: 'kho', gr: '2', t: 'Khoan vần "oan", khoái vần "oai".' },
+      { w: 'loáng thoáng', d: ['loán toán', 'loáng thoán', 'noáng thoáng'], s: 'Em nghe ___ tiếng trống múa lân từ đầu ngõ.', c: 'van_phuctap', lv: 'kho', gr: '2', t: 'Cả hai tiếng đều vần "oang": loáng thoáng.' },
+      { w: 'băn khoăn', d: ['băng khoăng', 'băn khoăng', 'băng khoăn'], s: 'Nam còn ___ chưa biết nên chọn món quà nào tặng mẹ.', c: 'van_phuctap', lv: 'kha', gr: '2', t: 'Băn vần "ăn", khoăn vần "oăn" (băn khoăn).' },
+      { w: 'ngăn nắp', d: ['ngăng nắp', 'ngăn nắc', 'nghăn nắp'], s: 'Góc học tập của em lúc nào cũng sạch sẽ, ___.', c: 'van_phuctap', lv: 'kha', gr: '1', t: 'Ngăn vần "ăn", nắp vần "ăp" (ngăn nắp).' },
+      { w: 'khấp khểnh', d: ['khấc khểnh', 'khấp khễnh', 'khấp khển'], s: 'Bậc thang đá cũ hơi ___ nên bé bước cẩn thận.', c: 'van_phuctap', lv: 'kho', gr: '2', t: 'Khấp vần "âp", khểnh vần "ênh" và dấu hỏi.' },
+      { w: 'uyển chuyển', d: ['uển chuyển', 'uyễn chuyển', 'uyển chển'], s: 'Động tác múa của các bạn nữ rất mềm mại, ___.', c: 'van_phuctap', lv: 'kho', gr: '2', t: 'Cả hai tiếng đều vần "uyên" và mang dấu hỏi.' },
+      { w: 'nguy hiểm', d: ['ngui hiểm', 'nguy hiễm', 'nghuy hiểm'], s: 'Chơi đùa gần ao hồ sâu rất ___.', c: 'van_phuctap', lv: 'kha', gr: '1', t: 'Nguy vần "uy", hiểm dấu hỏi (nguy hiểm).' },
+      { w: 'quanh co', d: ['quan co', 'quăng co', 'quanh ko'], s: 'Đoạn đường đèo ___ uốn lượn bên sườn núi.', c: 'van_phuctap', lv: 'kha', gr: '2', t: 'Quanh vần "oanh" (viết với q là uanh -> quanh).' },
+      { w: 'tuần hoàn', d: ['tuầng hoàng', 'tuần hoàng', 'tuầng hoàn'], s: 'Nước trong tự nhiên có vòng ___ kỳ diệu.', c: 'van_phuctap', lv: 'kho', gr: '2', t: 'Tuần vần "uân", hoàn vần "oan" (tuần hoàn).' },
+      { w: 'hoảng hốt', d: ['hoãng hốt', 'hoản hốt', 'hoảng hốc'], s: 'Chú gà con ___ chạy về phía gà mẹ khi thấy diều hâu.', c: 'van_phuctap', lv: 'kha', gr: '2', t: 'Hoảng vần "oang" dấu hỏi, hốt vần "ôt".' },
+      { w: 'xoắn xuýt', d: ['soắn suýt', 'xoắn xít', 'xoắng xuýt'], s: 'Chú cún ___ chạy ra mừng khi thấy em đi học về.', c: 'van_phuctap', lv: 'kho', gr: '2', t: 'Xoắn vần "oăn", xuýt vần "uyt" (xoắn xuýt).' }
+    ];
+
+    // =========================================================================
+    // 3. QUẢN LÝ TRẠNG THÁI & LOCALSTORAGE AN TOÀN (TRY/CATCH)
+    // =========================================================================
+    const STORAGE_KEY = 'vua_chinh_ta_nhi_v1';
+    let userData = {
+      mastered: [], // danh sách từ đã làm đúng
+      mistakes: [], // danh sách từ từng làm sai
+      soundOn: true
+    };
+
+    function loadUserData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.mastered)) userData.mastered = parsed.mastered;
+          if (Array.isArray(parsed.mistakes)) userData.mistakes = parsed.mistakes;
+          if (typeof parsed.soundOn === 'boolean') userData.soundOn = parsed.soundOn;
+        }
+      } catch (e) {
+        // Bỏ qua nếu bị chặn localStorage trong sandbox
+      }
+    }
+
+    function saveUserData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(userData));
+      } catch (e) {
+        // Bỏ qua an toàn
+      }
+    }
+
+    // Cấu hình bài luyện hiện tại
+    let config = {
+      category: 'all',
+      level: 'all',
+      mode: 'fill',
+      count: 10
+    };
+
+    // Trạng thái phiên chơi
+    let session = {
+      questions: [],
+      index: 0,
+      score: 0,
+      streak: 0,
+      maxStreak: 0,
+      correctCount: 0,
+      answered: false,
+      isMistakeReview: false,
+      wrongItems: [],
+      catStats: {} // { catId: { total, correct } }
+    };
+
+    // =========================================================================
+    // 4. ÂM THANH (WEB AUDIO API) & ĐỌC TIẾNG VIỆT (WEB SPEECH API)
+    // =========================================================================
+    let audioCtx = null;
+
+    function playTone(type) {
+      if (!userData.soundOn) return;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'correct') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(587.33, now); // D5
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.12); // A5
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.start(now);
+          osc.stop(now + 0.36);
+        } else if (type === 'wrong') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(260, now);
+          osc.frequency.exponentialRampToValueAtTime(185, now + 0.18);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        } else if (type === 'finish') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.type = 'sine';
+            o.frequency.setValueAtTime(freq, now + i * 0.1);
+            g.gain.setValueAtTime(0.15, now + i * 0.1);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.35);
+            o.start(now + i * 0.1);
+            o.stop(now + i * 0.1 + 0.36);
+          });
+        }
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      userData.soundOn = !userData.soundOn;
+      saveUserData();
+      updateSoundUI();
+    }
+
+    function updateSoundUI() {
+      const icon = document.getElementById('sound-icon');
+      const label = document.getElementById('sound-label');
+      if (userData.soundOn) {
+        icon.textContent = '🔊';
+        label.textContent = 'Âm thanh';
+      } else {
+        icon.textContent = '🔇';
+        label.textContent = 'Đã tắt';
+      }
+    }
+
+    function speakVietnamese(text) {
+      try {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'vi-VN';
+        utter.rate = 0.85;
+        utter.pitch = 1.05;
+        const voices = window.speechSynthesis.getVoices();
+        const viVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes('vi'));
+        if (viVoice) utter.voice = viVoice;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    function speakCurrentWord() {
+      const q = session.questions[session.index];
+      if (q) speakVietnamese(q.w);
+    }
+
+    function speakCurrentSentence() {
+      const q = session.questions[session.index];
+      if (q) speakVietnamese(q.s.replace('___', q.w));
+    }
+
+    // =========================================================================
+    // 5. HÀM TIỆN ÍCH & RENDER MÀN HÌNH CHÍNH
+    // =========================================================================
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getCategoryInfo(catId) {
+      return CATEGORIES.find(c => c.id === catId) || { name: 'Tổng hợp', short: 'Tổng hợp', icon: '📚' };
+    }
+
+    function showScreen(screenId) {
+      ['screen-home', 'screen-quiz', 'screen-summary'].forEach(id => {
+        document.getElementById(id).classList.toggle('hidden', id !== screenId);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goHome() {
+      stopConfetti();
+      updateHomeStats();
+      showScreen('screen-home');
+    }
+
+    function updateHomeStats() {
+      document.getElementById('stat-total').textContent = WORD_BANK.length;
+      document.getElementById('stat-mastered').textContent = userData.mastered.length;
+      document.getElementById('stat-mistakes').textContent = userData.mistakes.length;
+      const btnReview = document.getElementById('btn-review-mistakes');
+      if (userData.mistakes.length > 0) {
+        btnReview.classList.remove('hidden');
+      } else {
+        btnReview.classList.add('hidden');
+      }
+    }
+
+    function renderCategoryGrid() {
+      const grid = document.getElementById('category-grid');
+      const allBtn = `
+        <button type="button" onclick="selectCategory('all')" data-cat="all"
+          class="cat-btn text-left p-3.5 rounded-2xl border-2 transition flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="text-xl">🌈</span>
+            <div>
+              <div class="font-bold text-sm text-slate-800">Tất cả tổng hợp</div>
+              <div class="text-xs text-slate-500">Đủ 6 chuyên đề</div>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-xl bg-sky-100 text-sky-700 text-xs font-extrabold">${WORD_BANK.length} từ</span>
+        </button>
+      `;
+
+      const catBtns = CATEGORIES.map(cat => {
+        const count = WORD_BANK.filter(item => item.c === cat.id).length;
+        return `
+          <button type="button" onclick="selectCategory('${cat.id}')" data-cat="${cat.id}"
+            class="cat-btn text-left p-3.5 rounded-2xl border-2 transition flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="text-xl">${cat.icon}</span>
+              <div>
+                <div class="font-bold text-sm text-slate-800 leading-snug">${cat.short}</div>
+                <div class="text-xs text-slate-500 line-clamp-1">${cat.name}</div>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold shrink-0">${count} từ</span>
+          </button>
+        `;
+      }).join('');
+
+      grid.innerHTML = allBtn + catBtns;
+      highlightSelections();
+    }
+
+    function selectCategory(cat) {
+      config.category = cat;
+      highlightSelections();
+    }
+    function selectLevel(lv) {
+      config.level = lv;
+      highlightSelections();
+    }
+    function selectMode(mode) {
+      config.mode = mode;
+      highlightSelections();
+    }
+    function selectCount(cnt) {
+      config.count = cnt;
+      highlightSelections();
+    }
+
+    function highlightSelections() {
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        const active = btn.dataset.cat === config.category;
+        btn.classList.toggle('border-sky-500', active);
+        btn.classList.toggle('bg-sky-50/70', active);
+        btn.classList.toggle('border-slate-200', !active);
+        btn.classList.toggle('bg-white', !active);
+      });
+
+      document.querySelectorAll('.level-btn').forEach(btn => {
+        const active = btn.dataset.level === config.level;
+        btn.classList.toggle('border-amber-500', active);
+        btn.classList.toggle('bg-amber-50/70', active);
+        btn.classList.toggle('text-amber-900', active);
+        btn.classList.toggle('border-slate-200', !active);
+        btn.classList.toggle('bg-white', !active);
+      });
+
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        const active = btn.dataset.mode === config.mode;
+        btn.classList.toggle('border-emerald-500', active);
+        btn.classList.toggle('bg-emerald-50/70', active);
+        btn.classList.toggle('text-emerald-900', active);
+        btn.classList.toggle('border-slate-200', !active);
+        btn.classList.toggle('bg-white', !active);
+      });
+
+      document.querySelectorAll('.count-btn').forEach(btn => {
+        const active = String(btn.dataset.count) === String(config.count);
+        btn.classList.toggle('border-violet-500', active);
+        btn.classList.toggle('bg-violet-50', active);
+        btn.classList.toggle('text-violet-800', active);
+        btn.classList.toggle('border-slate-200', !active);
+        btn.classList.toggle('bg-white', !active);
+      });
+
+      document.getElementById('home-notice').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 6. LOGIC LÀM BÀI TRẮC NGHIỆM
+    // =========================================================================
+    function startQuiz(customList = null, isReview = false) {
+      let pool = customList ? [...customList] : WORD_BANK.filter(item => {
+        const matchCat = config.category === 'all' || item.c === config.category;
+        const matchLv = config.level === 'all' || item.lv === config.level;
+        return matchCat && matchLv;
+      });
+
+      if (pool.length === 0) {
+        const notice = document.getElementById('home-notice');
+        notice.textContent = 'Chưa có từ nào khớp với bộ lọc này. Bạn hãy chọn lại chuyên đề hoặc mức độ nhé!';
+        notice.classList.remove('hidden');
+        return;
+      }
+
+      pool = shuffleArray(pool);
+      if (!customList && config.count !== 'all') {
+        pool = pool.slice(0, Math.min(Number(config.count), pool.length));
+      }
+
+      session = {
+        questions: pool,
+        index: 0,
+        score: 0,
+        streak: 0,
+        maxStreak: 0,
+        correctCount: 0,
+        answered: false,
+        isMistakeReview: isReview,
+        wrongItems: [],
+        catStats: {}
+      };
+
+      const modeNames = {
+        fill: '✍️ Điền từ vào câu',
+        pick: '👀 Chọn từ viết đúng',
+        listen: '🎧 Nghe đọc chọn từ'
+      };
+      document.getElementById('quiz-mode-badge').textContent = isReview ? '📝 Ôn từ hay sai' : modeNames[config.mode];
+      showScreen('screen-quiz');
+      renderQuestion();
+    }
+
+    function startMistakeReview() {
+      const mistakeObjs = WORD_BANK.filter(item => userData.mistakes.includes(item.w));
+      if (mistakeObjs.length > 0) {
+        startQuiz(mistakeObjs, true);
+      }
+    }
+
+    function retrySessionWrong() {
+      if (session.wrongItems.length > 0) {
+        startQuiz(session.wrongItems, true);
+      }
+    }
+
+    function renderQuestion() {
+      const q = session.questions[session.index];
+      session.answered = false;
+
+      // Cập nhật thanh tiến trình & điểm
+      document.getElementById('quiz-score').textContent = session.score;
+      document.getElementById('quiz-streak').textContent = session.streak;
+      document.getElementById('quiz-current').textContent = session.index + 1;
+      document.getElementById('quiz-total').textContent = session.questions.length;
+      const pct = ((session.index) / session.questions.length) * 100;
+      document.getElementById('quiz-progress-bar').style.width = `${Math.max(4, pct)}%`;
+
+      // Tag chuyên đề, mức độ, lớp
+      const catInfo = getCategoryInfo(q.c);
+      document.getElementById('q-category-tag').textContent = `${catInfo.icon} ${catInfo.name}`;
+      const lvTag = document.getElementById('q-level-tag');
+      lvTag.textContent = q.lv === 'kho' ? '🔥 Mức Khó' : '🌱 Mức Khá';
+      lvTag.className = q.lv === 'kho'
+        ? 'px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-bold'
+        : 'px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold';
+      document.getElementById('q-grade-tag').textContent = `Lớp ${q.gr}`;
+
+      // Ẩn hộp feedback
+      document.getElementById('feedback-box').classList.add('hidden');
+
+      // Render nội dung câu hỏi theo chế độ
+      const promptArea = document.getElementById('q-prompt-area');
+      if (config.mode === 'fill') {
+        const formattedSentence = q.s.replace('___', '<span class="inline-block px-4 py-0.5 mx-1 rounded-xl bg-sky-100 text-sky-700 border-b-2 border-sky-400 font-extrabold">? ? ?</span>');
+        promptArea.innerHTML = `
+          <div class="text-sm font-bold text-slate-500 uppercase tracking-wide">Chọn từ viết đúng chính tả để điền vào chỗ trống:</div>
+          <p class="text-xl sm:text-2xl font-bold text-slate-800 leading-relaxed">${formattedSentence}</p>
+          <button type="button" onclick="speakCurrentSentence()"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-sm font-bold border border-sky-200 transition">
+            <span>🔊</span> Nghe đọc cả câu
+          </button>
+        `;
+      } else if (config.mode === 'pick') {
+        promptArea.innerHTML = `
+          <div class="text-sm font-bold text-slate-500 uppercase tracking-wide">Thử tài tinh mắt</div>
+          <p class="text-xl sm:text-2xl font-extrabold text-slate-800">Trong 4 từ dưới đây, từ nào viết ĐÚNG chính tả?</p>
+          <button type="button" onclick="speakCurrentWord()"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-sm font-bold border border-sky-200 transition">
+            <span>🔊</span> Nghe phát âm từ này
+          </button>
+        `;
+      } else {
+        // Chế độ Nghe đọc chọn từ
+        promptArea.innerHTML = `
+          <div class="text-sm font-bold text-slate-500 uppercase tracking-wide">Bấm nút loa to để nghe và chọn chữ viết đúng</div>
+          <div class="flex flex-col items-center gap-3 py-1">
+            <button type="button" onclick="speakCurrentWord()"
+              class="w-24 h-24 rounded-full bg-gradient-to-br from-sky-400 to-blue-600 text-white text-4xl shadow-lg speaker-pulse hover:scale-105 transition flex items-center justify-center">
+              🔊
+            </button>
+            <button type="button" id="btn-show-hint" onclick="showListenHint()"
+              class="px-4 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold border border-amber-200 transition">
+              💡 Xem gợi ý câu ngữ cảnh
+            </button>
+            <p id="listen-hint-text" class="hidden text-base sm:text-lg font-semibold text-slate-700 bg-amber-50/70 px-4 py-2 rounded-2xl border border-amber-100">
+              ${q.s.replace('___', '<span class="text-sky-600 font-extrabold">______</span>')}
+            </p>
+          </div>
+        `;
+        setTimeout(() => speakCurrentWord(), 250);
+      }
+
+      // Tạo 4 đáp án xáo trộn
+      const options = shuffleArray([q.w, ...q.d]);
+      const optGrid = document.getElementById('options-grid');
+      const labels = ['1', '2', '3', '4'];
+      optGrid.innerHTML = options.map((opt, idx) => `
+        <button type="button" data-word="${opt}" onclick="handleAnswer(this, '${opt.replace(/'/g, "\\'")}')"
+          class="option-btn group relative w-full py-5 px-5 rounded-2xl bg-white border-2 border-slate-200 hover:border-sky-400 text-left flex items-center gap-4 shadow-sm">
+          <span class="w-9 h-9 rounded-xl bg-slate-100 group-hover:bg-sky-100 text-slate-600 group-hover:text-sky-700 font-extrabold text-sm flex items-center justify-center shrink-0 transition">
+            ${labels[idx]}
+          </span>
+          <span class="text-2xl sm:text-3xl font-bold text-slate-800 tracking-wide">${opt}</span>
+        </button>
+      `).join('');
+    }
+
+    function showListenHint() {
+      const hint = document.getElementById('listen-hint-text');
+      const btn = document.getElementById('btn-show-hint');
+      if (hint) hint.classList.remove('hidden');
+      if (btn) btn.classList.add('hidden');
+    }
+
+    function handleAnswer(btnEl, chosenWord) {
+      if (session.answered) return;
+      session.answered = true;
+
+      const q = session.questions[session.index];
+      const isCorrect = chosenWord === q.w;
+
+      // Ghi nhận thống kê chuyên đề
+      if (!session.catStats[q.c]) session.catStats[q.c] = { total: 0, correct: 0 };
+      session.catStats[q.c].total += 1;
+
+      // Khóa tất cả nút đáp án và tô màu
+      document.querySelectorAll('#options-grid .option-btn').forEach(b => {
+        b.disabled = true;
+        const w = b.dataset.word;
+        if (w === q.w) {
+          b.classList.remove('border-slate-200', 'bg-white');
+          b.classList.add('border-emerald-500', 'bg-emerald-50', 'ring-2', 'ring-emerald-200');
+        } else if (b === btnEl && !isCorrect) {
+          b.classList.remove('border-slate-200', 'bg-white');
+          b.classList.add('border-rose-400', 'bg-rose-50');
+        } else {
+          b.classList.add('opacity-55');
+        }
+      });
+
+      const fbBox = document.getElementById('feedback-box');
+      const fbIcon = document.getElementById('fb-icon');
+      const fbTitle = document.getElementById('fb-title');
+      const fbSub = document.getElementById('fb-sub');
+
+      if (isCorrect) {
+        playTone('correct');
+        session.correctCount += 1;
+        session.catStats[q.c].correct += 1;
+        session.streak += 1;
+        if (session.streak > session.maxStreak) session.maxStreak = session.streak;
+        session.score += 10 + (session.streak >= 3 ? 5 : 0);
+
+        // Cập nhật mastered & gỡ khỏi sổ tay từ sai nếu đang ôn
+        if (!userData.mastered.includes(q.w)) userData.mastered.push(q.w);
+        if (session.isMistakeReview) {
+          userData.mistakes = userData.mistakes.filter(w => w !== q.w);
+        }
+        saveUserData();
+
+        fbBox.className = 'rounded-2xl p-4 sm:p-5 border-2 border-emerald-300 bg-emerald-50/90 animate-pop space-y-3';
+        fbIcon.textContent = '🎉';
+        fbTitle.textContent = session.streak >= 3 ? `Tuyệt vời! Chuỗi ${session.streak} câu đúng liên tiếp! 🔥` : 'Chính xác tuyệt đối!';
+        fbTitle.className = 'font-extrabold text-base sm:text-lg text-emerald-800';
+        fbSub.textContent = '+10 điểm' + (session.streak >= 3 ? ' (+5 điểm thưởng chuỗi)' : '');
+      } else {
+        playTone('wrong');
+        session.streak = 0;
+        session.wrongItems.push(q);
+
+        // Lưu vào sổ tay từ hay sai
+        if (!userData.mistakes.includes(q.w)) {
+          userData.mistakes.push(q.w);
+          saveUserData();
+        }
+
+        fbBox.className = 'rounded-2xl p-4 sm:p-5 border-2 border-rose-300 bg-rose-50/90 animate-pop space-y-3';
+        fbIcon.textContent = '💡';
+        fbTitle.textContent = `Tiếc quá! Đáp án đúng là "${q.w}"`;
+        fbTitle.className = 'font-extrabold text-base sm:text-lg text-rose-800';
+        fbSub.textContent = 'Đã tự động lưu vào Sổ tay từ hay sai để bé ôn lại.';
+      }
+
+      // Cập nhật điểm & chuỗi ngay lập tức
+      document.getElementById('quiz-score').textContent = session.score;
+      document.getElementById('quiz-streak').textContent = session.streak;
+
+      // Câu hoàn chỉnh & Mẹo nhớ
+      document.getElementById('fb-sentence').innerHTML = q.s.replace('___', `<strong class="text-emerald-700 underline decoration-emerald-400 decoration-2">${q.w}</strong>`);
+      document.getElementById('fb-tip').textContent = q.t;
+
+      const btnNext = document.getElementById('btn-next-question');
+      btnNext.textContent = session.index === session.questions.length - 1 ? 'Xem kết quả & Giấy khen 🏅' : 'Câu tiếp theo →';
+      fbBox.classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+      if (!session.answered) return;
+      if (session.index < session.questions.length - 1) {
+        session.index += 1;
+        renderQuestion();
+      } else {
+        showSummary();
+      }
+    }
+
+    // Phím tắt 1, 2, 3, 4 và Enter/Space
+    document.addEventListener('keydown', (e) => {
+      const quizVisible = !document.getElementById('screen-quiz').classList.contains('hidden');
+      const modalVisible = !document.getElementById('dict-modal').classList.contains('hidden');
+      if (!quizVisible || modalVisible) return;
+
+      if (!session.answered && ['1', '2', '3', '4'].includes(e.key)) {
+        const idx = Number(e.key) - 1;
+        const btns = document.querySelectorAll('#options-grid .option-btn');
+        if (btns[idx]) btns[idx].click();
+      } else if (session.answered && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        nextQuestion();
+      }
+    });
+
+    // =========================================================================
+    // 7. MÀN HÌNH TỔNG KẾT & PHÁO GIẤY CANVAS
+    // =========================================================================
+    function showSummary() {
+      document.getElementById('quiz-progress-bar').style.width = '100%';
+      const total = session.questions.length;
+      const correct = session.correctCount;
+      const percent = Math.round((correct / total) * 100);
+
+      document.getElementById('sum-correct').textContent = `${correct}/${total}`;
+      document.getElementById('sum-percent').textContent = `${percent}%`;
+      document.getElementById('sum-streak').textContent = session.maxStreak;
+
+      let stars = '⭐';
+      let title = 'Ong Chăm Chỉ';
+      let subtitle = 'Bé đã rất cố gắng! Hãy ôn lại các từ vừa sai để lần sau đạt 3 sao nhé.';
+      if (percent >= 90) {
+        stars = '⭐⭐⭐';
+        title = 'Trạng Nguyên Chính Tả';
+        subtitle = 'Xuất sắc tuyệt đối! Bé nắm rất vững quy tắc chính tả Tiếng Việt.';
+        startConfetti();
+        playTone('finish');
+      } else if (percent >= 70) {
+        stars = '⭐⭐';
+        title = 'Hiệp Sĩ Chữ Đẹp';
+        subtitle = 'Rất giỏi! Chỉ còn vài từ nhỏ nữa thôi là bé sẽ đạt danh hiệu Trạng Nguyên.';
+        startConfetti();
+        playTone('finish');
+      }
+
+      document.getElementById('summary-stars').textContent = stars;
+      document.getElementById('summary-title').textContent = title;
+      document.getElementById('summary-subtitle').textContent = subtitle;
+
+      // Render thống kê chuyên đề
+      const catContainer = document.getElementById('summary-cat-stats');
+      catContainer.innerHTML = Object.entries(session.catStats).map(([catId, st]) => {
+        const info = getCategoryInfo(catId);
+        const p = Math.round((st.correct / st.total) * 100);
+        const barColor = p >= 80 ? 'bg-emerald-500' : (p >= 50 ? 'bg-amber-400' : 'bg-rose-500');
+        return `
+          <div class="space-y-1">
+            <div class="flex justify-between text-sm font-bold text-slate-700">
+              <span>${info.icon} ${info.name}</span>
+              <span>${st.correct}/${st.total} (${p}%)</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full ${barColor} rounded-full" style="width: ${p}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Danh sách từ sai trong lượt
+      const wrongSec = document.getElementById('summary-wrong-section');
+      const retryBtn = document.getElementById('btn-retry-wrong');
+      if (session.wrongItems.length > 0) {
+        wrongSec.classList.remove('hidden');
+        retryBtn.classList.remove('hidden');
+        document.getElementById('summary-wrong-list').innerHTML = session.wrongItems.map(item => `
+          <div class="p-3.5 rounded-2xl bg-rose-50/60 border border-rose-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div class="text-lg font-extrabold text-rose-700">${item.w}</div>
+              <div class="text-sm text-slate-700 mt-0.5">${item.s.replace('___', `<strong>${item.w}</strong>`)}</div>
+              <div class="text-xs text-amber-800 font-medium mt-1">💡 ${item.t}</div>
+            </div>
+            <button onclick="speakVietnamese('${item.w.replace(/'/g, "\\'")}')"
+              class="self-start sm:self-center px-3 py-1.5 rounded-xl bg-white hover:bg-rose-100 text-rose-700 text-xs font-bold border border-rose-200 shrink-0">
+              🔊 Nghe
+            </button>
+          </div>
+        `).join('');
+      } else {
+        wrongSec.classList.add('hidden');
+        retryBtn.classList.add('hidden');
+      }
+
+      showScreen('screen-summary');
+    }
+
+    // Hiệu ứng pháo giấy Canvas nhẹ
+    let confettiAnimId = null;
+    function startConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#38BDF8', '#FBBF24', '#34D399', '#FB7185', '#A78BFA', '#FB923C'];
+      const pieces = Array.from({ length: 90 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height,
+        w: 8 + Math.random() * 6,
+        h: 5 + Math.random() * 5,
+        vy: 2.5 + Math.random() * 3.5,
+        vx: (Math.random() - 0.5) * 2,
+        rot: Math.random() * 360,
+        vrot: (Math.random() - 0.5) * 8,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      let frames = 0;
+      function loop() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.y += p.vy;
+          p.x += p.vx;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 180) {
+          confettiAnimId = requestAnimationFrame(loop);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      stopConfetti();
+      loop();
+    }
+
+    function stopConfetti() {
+      if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    // =========================================================================
+    // 8. MODAL KHO TỪ ĐIỂN 165 TỪ
+    // =========================================================================
+    function initDictionaryFilter() {
+      const sel = document.getElementById('dict-cat-filter');
+      CATEGORIES.forEach(c => {
+        const count = WORD_BANK.filter(i => i.c === c.id).length;
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.textContent = `${c.icon} ${c.name} (${count} từ)`;
+        sel.appendChild(opt);
+      });
+    }
+
+    function openDictionary() {
+      document.getElementById('dict-modal').classList.remove('hidden');
+      renderDictionary();
+    }
+
+    function closeDictionary() {
+      document.getElementById('dict-modal').classList.add('hidden');
+    }
+
+    function renderDictionary() {
+      const kw = (document.getElementById('dict-search').value || '').trim().toLowerCase();
+      const cat = document.getElementById('dict-cat-filter').value;
+      const listEl = document.getElementById('dict-list');
+
+      const filtered = WORD_BANK.filter(item => {
+        const matchCat = cat === 'all' || item.c === cat;
+        const matchKw = !kw || item.w.toLowerCase().includes(kw) || item.s.toLowerCase().includes(kw);
+        return matchCat && matchKw;
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-10 text-slate-500 font-semibold">Không tìm thấy từ nào phù hợp.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((item, idx) => {
+        const info = getCategoryInfo(item.c);
+        return `
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold text-slate-400">#${idx + 1}</span>
+                <span class="text-lg font-extrabold text-sky-800">${item.w}</span>
+                <span class="text-xs px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600 font-semibold">${info.short}</span>
+                <span class="text-xs px-2 py-0.5 rounded-lg ${item.lv === 'kho' ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'} font-bold">
+                  ${item.lv === 'kho' ? 'Khó' : 'Khá'} • Lớp ${item.gr}
+                </span>
+              </div>
+              <div class="text-sm text-slate-700">${item.s.replace('___', `<strong class="text-sky-700">${item.w}</strong>`)}</div>
+              <div class="text-xs text-amber-800">💡 ${item.t}</div>
+            </div>
+            <button onclick="speakVietnamese('${item.w.replace(/'/g, "\\'")}')"
+              class="self-start sm:self-center px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold border border-sky-200 shrink-0 transition">
+              🔊 Nghe đọc
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 9. KHỞI TẠO ỨNG DỤNG
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadUserData();
+      updateSoundUI();
+      updateHomeStats();
+      renderCategoryGrid();
+      initDictionaryFilter();
+    });
+  </script>
+</body>
+</html>
